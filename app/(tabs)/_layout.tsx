@@ -1,35 +1,49 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+// app/(tabs)/layout.tsx
+import { Ionicons } from "@expo/vector-icons";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { NavigationContainer } from "@react-navigation/native";
+import React from "react";
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import Accounting from "./accounting";
+import Dashboard from "./dashboard";
+import Properties from "./properties";
+import Settings from "./settings";
+import Tenants from "./tenants";
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+const Tab = createBottomTabNavigator();
 
+export default function TabsLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
+    // @ts-ignore – independent is valid at runtime but missing in types
+    <NavigationContainer independent={true}>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarStyle: { backgroundColor: "#0d1117" },
+          tabBarActiveTintColor: "#61dafb",
+          tabBarInactiveTintColor: "gray",
+          tabBarIcon: ({ color, size }) => {
+            // Strongly type the icon name to satisfy Ionicons
+            let iconName: keyof typeof Ionicons.glyphMap = "home";
+
+            if (route.name === "Dashboard") iconName = "home";
+            else if (route.name === "Properties") iconName = "business";
+            else if (route.name === "Tenants") iconName = "people";
+            else if (route.name === "Accounting") iconName = "cash";
+            else if (route.name === "Settings") iconName = "settings";
+
+            return <Ionicons name={iconName} size={size} color={color} />;
+          },
+        })}
+      >
+        <Tab.Screen name="Dashboard" component={Dashboard} />
+        <Tab.Screen name="Properties" component={Properties} />
+        <Tab.Screen name="Tenants" component={Tenants} />
+        <Tab.Screen name="Accounting" component={Accounting} />
+        <Tab.Screen name="Settings" component={Settings} />
+      </Tab.Navigator>
+    </NavigationContainer>
   );
 }
+
+
